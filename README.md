@@ -1,8 +1,3 @@
-# docassemble.ComplaintToEstablishPaternity
+# Massachusetts Complaint to Establish Parentage
 
-Complaint to Establish Paternity
-
-## Author
-
-author@example.com
-
+Prepare Massachusetts Probate and Family Court form CJD 106 (January 2025) for one child. Start at `docassemble.MAComplaintToEstablishParentage:complaint_to_establish_parentage.yml`.

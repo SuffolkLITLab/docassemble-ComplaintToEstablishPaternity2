@@ -42,10 +42,10 @@ def find_package_data(where='.', package='', exclude=standard_exclude, exclude_d
                 out.setdefault(package, []).append(prefix+name)
     return out
 
-setup(name='docassemble.ComplaintToEstablishPaternity2',
-      version='1.0',
-      description=('Complaint to Establish Paternity'),
-      long_description='# docassemble.ComplaintToEstablishPaternity\r\n\r\nComplaint to Establish Paternity\r\n\r\n## Author\r\n\r\nauthor@example.com\r\n\r\n',
+setup(name='docassemble.MAComplaintToEstablishParentage',
+      version='2.0',
+      description=('Complaint to Establish Parentage'),
+      long_description=open('README.md', encoding='utf-8').read(),
       long_description_content_type='text/markdown',
       author='',
       author_email='shana_cote@yahoo.com',
@@ -54,6 +54,6 @@ setup(name='docassemble.ComplaintToEstablishPaternity2',
       packages=find_namespace_packages(),
       install_requires=['docassemble.ALMassachusetts>=0.0.7', 'docassemble.AssemblyLine>=2.3.0', 'docassemble.MassAccess>=0.0.3.1'],
       zip_safe=False,
-      package_data=find_package_data(where='docassemble/ComplaintToEstablishPaternity2/', package='docassemble.ComplaintToEstablishPaternity2'),
+      package_data={'docassemble.ComplaintToEstablishPaternity2': ['data/questions/*.yml'], **find_package_data(where='docassemble/MAComplaintToEstablishParentage/', package='docassemble.MAComplaintToEstablishParentage')},
      )
 
