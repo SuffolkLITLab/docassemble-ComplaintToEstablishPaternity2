@@ -44,15 +44,15 @@ def find_package_data(where='.', package='', exclude=standard_exclude, exclude_d
 
 setup(name='docassemble.MAComplaintToEstablishParentage',
       version='2.0',
-      description=('Complaint to Establish Parentage'),
+      description='Prepare a Massachusetts Complaint to Establish Parentage for one child.',
       long_description=open('README.md', encoding='utf-8').read(),
       long_description_content_type='text/markdown',
-      author='',
+      author='Shana Cote, krajusu, Suffolk LIT Lab',
       author_email='shana_cote@yahoo.com',
       license='The MIT License',
       url='https://courtformsonline.org',
       packages=find_namespace_packages(),
-      install_requires=['docassemble.ALMassachusetts>=0.0.7', 'docassemble.AssemblyLine>=2.3.0', 'docassemble.MassAccess>=0.0.3.1'],
+      install_requires=['docassemble.LITLabTheme @ git+https://github.com/SuffolkLITLab/docassemble-LITLabTheme.git@main', 'docassemble.ALMassachusetts>=0.0.7', 'docassemble.AssemblyLine>=2.3.0', 'docassemble.MassAccess>=0.0.3.1'],
       zip_safe=False,
       package_data={'docassemble.ComplaintToEstablishPaternity2': ['data/questions/*.yml'], **find_package_data(where='docassemble/MAComplaintToEstablishParentage/', package='docassemble.MAComplaintToEstablishParentage')},
      )

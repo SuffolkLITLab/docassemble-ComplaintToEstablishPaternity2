@@ -1,3 +1,9 @@
-# Massachusetts Complaint to Establish Parentage
+# Ask the court to establish parentage
 
-Prepare Massachusetts Probate and Family Court form CJD 106 (January 2025) for one child. Start at `docassemble.MAComplaintToEstablishParentage:complaint_to_establish_parentage.yml`.
+Prepare a Massachusetts Complaint to Establish Parentage for one child.
+
+Start at `docassemble.MAComplaintToEstablishParentage:complaint_to_establish_parentage.yml`.
+
+## Authors
+
+Shana Cote, krajusu, Suffolk LIT Lab.

@@ -1,22 +1,48 @@
 ---
 include:
 - docassemble.AssemblyLine:assembly_line.yml
+- docassemble.LITLabTheme:main.yml
 ---
 metadata:
-  can_I_use_this_form: Use this form to ask a Massachusetts Probate and Family Court to decide parentage for one child.
+  can_I_use_this_form: Use this form to ask a Massachusetts Probate and Family Court to decide parentage
+    for one child.
   before_you_start: Gather the names and addresses of the parties, birth information, and case papers.
   title: Ask the court to establish parentage
   short title: Establish parentage
   description: Prepare a Massachusetts Complaint to Establish Parentage for one child.
   jurisdiction: NAM-US-US+MA
   authors:
+  - Shana Cote
+  - krajusu
   - Suffolk LIT Lab
   form_numbers:
   - CJD 106
   original_form:
   - https://www.mass.gov/doc/complaint-to-establish-parentage-cjd-106/download
   LIST_topics:
-  - FA-00-00-00-00
+  - FA-12-00-00-00
+  tags:
+  - FA-12-00-00-00
+  allowed_courts:
+  - Probate and Family Court
+  typical_role: plaintiff
+  estimated_completion_minutes: 30
+  estimated_completion_delta: 10
+  form_titles:
+  - Complaint to Establish Parentage
+  help_page_url: https://www.mass.gov/info-details/instructions-complaint-to-establish-parentage
+  help_page_title: How to file a complaint to establish parentage
+  when_you_are_finished: Print the complaint. Sign and date page 4. File it with the Probate and Family
+    Court and follow the clerk’s instructions for serving the other parties.
+  integrated_efiling: false
+  integrated_email_filing: false
+  languages:
+  - en
+  review_date: '2026-11-29'
+  maturity: testing
+  update_notes: Updated the interview, checked the court templates, and tested completed PDFs in November
+    2026.
+  original_form_published_on: '2025-01-01'
 ---
 mandatory: true
 code: |-
