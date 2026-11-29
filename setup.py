@@ -54,6 +54,6 @@ setup(name='docassemble.MAComplaintToEstablishParentage',
       packages=find_namespace_packages(),
       install_requires=['docassemble.LITLabTheme @ git+https://github.com/SuffolkLITLab/docassemble-LITLabTheme.git@main', 'docassemble.ALMassachusetts>=0.0.7', 'docassemble.AssemblyLine>=2.3.0', 'docassemble.MassAccess>=0.0.3.1'],
       zip_safe=False,
-      package_data={'docassemble.ComplaintToEstablishPaternity2': ['data/questions/*.yml'], **find_package_data(where='docassemble/MAComplaintToEstablishParentage/', package='docassemble.MAComplaintToEstablishParentage')},
+      package_data=find_package_data(where='docassemble/MAComplaintToEstablishParentage/', package='docassemble.MAComplaintToEstablishParentage'),
      )
 
