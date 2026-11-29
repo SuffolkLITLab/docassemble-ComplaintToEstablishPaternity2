@@ -1,0 +1,31 @@
+[build-system]
+requires = [
+    "setuptools==80.9.0",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docassemble.MAComplaintToEstablishParentage"
+version = "2.0"
+description = "Prepare a Massachusetts Complaint to Establish Parentage for one child."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Shana Cote", email = "shana_cote@yahoo.com" },
+    { name = "krajusu" },
+    { name = "Suffolk LIT Lab" },
+]
+dependencies = [
+    "docassemble.LITLabTheme @ git+https://github.com/SuffolkLITLab/docassemble-LITLabTheme.git@main",
+    "docassemble.ALMassachusetts>=0.0.7",
+    "docassemble.AssemblyLine>=2.3.0",
+    "docassemble.MassAccess>=0.0.3.1",
+]
+
+[project.urls]
+Homepage = "https://courtformsonline.org"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["docassemble.MAComplaintToEstablishParentage", "docassemble.MAComplaintToEstablishParentage.*"]
