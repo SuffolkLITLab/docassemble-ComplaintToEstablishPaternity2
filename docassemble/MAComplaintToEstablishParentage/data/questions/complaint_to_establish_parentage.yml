@@ -3,6 +3,8 @@ include:
 - docassemble.AssemblyLine:assembly_line.yml
 ---
 metadata:
+  can_I_use_this_form: Use this form to ask a Massachusetts Probate and Family Court to decide parentage for one child.
+  before_you_start: Gather the names and addresses of the parties, birth information, and case papers.
   title: Ask the court to establish parentage
   short title: Establish parentage
   description: Prepare a Massachusetts Complaint to Establish Parentage for one child.
@@ -100,7 +102,9 @@ subquestion: Use one complaint per child. The court describes this form for pare
   each other. If a legal parent is already established and you only need custody or support, or if
   your claim is based on assisted reproduction or being a de facto parent, choose No. If you are
   unsure, ask a Court Service Center before you continue.
-yesno: correct_form
+fields:
+  - no label: correct_form
+    datatype: yesnoradio
 ---
 id: other parentage forms
 event: different_form
