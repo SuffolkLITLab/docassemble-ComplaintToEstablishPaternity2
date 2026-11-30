@@ -4,12 +4,14 @@ include:
 - docassemble.LITLabTheme:main.yml
 ---
 metadata:
-  can_I_use_this_form: Use this form to ask a Massachusetts Probate and Family Court to decide parentage
-    for one child.
-  before_you_start: Gather the names and addresses of the parties, birth information, and case papers.
+  can_I_use_this_form: |
+    Use one complaint for each child. This interview is for a request to establish a legal parent. If the legal parents are already established and you only need support, custody, or parenting time, a different form may fit.
+  before_you_start: |
+    Gather the names of the people in the case and the contact details you know. For a child already born, gather the birth details and any certified birth certificate you have. For an expected child, have the due month and expected place of birth ready. Think about the orders you want. If sharing an address could put someone at risk, ask the court how to protect it before you enter it.
   title: Ask the court to establish parentage
   short title: Establish parentage
-  description: Prepare a Massachusetts Complaint to Establish Parentage for one child.
+  description: |
+    Ask the Massachusetts Probate and Family Court to decide who a child’s legal parent is. This interview fills out the Complaint to Establish Parentage (CJD 106), sometimes called a paternity complaint. You can also use the complaint to ask for child support, custody, or parenting time as part of the parentage case.
   jurisdiction: NAM-US-US+MA
   authors:
   - Shana Cote
@@ -32,8 +34,8 @@ metadata:
   - Complaint to Establish Parentage
   help_page_url: https://www.mass.gov/info-details/instructions-complaint-to-establish-parentage
   help_page_title: How to file a complaint to establish parentage
-  when_you_are_finished: Print the complaint. Sign and date page 4. File it with the Probate and Family
-    Court and follow the clerk’s instructions for serving the other parties.
+  when_you_are_finished: |
+    Check the complaint, then print, sign, and date page 4. If you have a lawyer, they also sign. Check the court’s filing instructions for the fee or fee waiver and other papers you may need. File with the Probate and Family Court. Follow the court’s directions to serve each defendant.
   integrated_efiling: false
   integrated_email_filing: false
   languages:
