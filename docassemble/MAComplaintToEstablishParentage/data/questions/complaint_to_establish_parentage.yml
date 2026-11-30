@@ -818,11 +818,71 @@ subquestion: |-
 
   Check the [court’s filing instructions](https://www.mass.gov/info-details/instructions-complaint-to-establish-parentage) for the fee or fee waiver, birth certificate, custody disclosure, and other papers. If a defendant’s address or whereabouts is unknown, the form calls for a Motion for Service by Alternate Means and Affidavit of Diligent Search (CJP 31) and a Military Affidavit (TC0002). Follow the court’s directions to serve the summons and complaint.
 ---
+# Leave all second-defendant widgets blank when the complaint names one defendant.
+reconsider: True
+code: |
+  parentage_second_defendant_fields = {}
+  if number_defendants == "two":
+    second_defendant_name = " ".join(filter(None, [def2_first, def2_middle, def2_last]))
+    parentage_second_defendant_fields.update({
+      "caption_def2_first": def2_first,
+      "caption_def2_middle": def2_middle[:1],
+      "caption_def2_last": def2_last,
+      "def2_first": def2_first,
+      "def2_middle": def2_middle,
+      "def2_last": def2_last,
+      "def2_unknown_address": known_def2 == 'last',
+      "def2_gave_birth": def2_role == 'gave_birth',
+      "def2_presumed": def2_role == 'presumed',
+      "def2_genetic": def2_role == 'genetic',
+      "def2_married": def2_role != 'gave_birth' and def2_marriage == 'married',
+      "def2_unmarried": def2_role != 'gave_birth' and def2_marriage == 'unmarried',
+      "parent_def2": parent_def2,
+      "time_def2": time_def2,
+      "support_def2": support_def2,
+      "insurance_def2": insurance_def2,
+      "restraint_def2": restraint_def2,
+    })
+    if restraint_def2:
+      parentage_second_defendant_fields["restraint_def2_name"] = second_defendant_name
+    if insurance_def2:
+      parentage_second_defendant_fields["insurance_def2_name"] = second_defendant_name
+    if support_def2:
+      parentage_second_defendant_fields["support_def2_name"] = second_defendant_name
+    if time_def2:
+      parentage_second_defendant_fields["time_def2_name"] = second_defendant_name
+    if parent_def2:
+      parentage_second_defendant_fields["parent_def2_name"] = second_defendant_name
+    if known_def2 == 'last':
+      parentage_second_defendant_fields.update({
+        "def2_last_street": def2_last_street,
+        "def2_last_unit": def2_last_unit,
+        "def2_last_city": def2_last_city,
+        "def2_last_state": def2_last_state,
+        "def2_last_zip": def2_last_zip,
+        "def2_last_phone": def2_last_phone,
+        "def2_last_email": def2_last_email,
+      })
+    if known_def2 != 'last':
+      parentage_second_defendant_fields.update({
+        "def2_phone": def2_phone,
+        "def2_email": def2_email,
+      })
+    if known_def2 == 'current':
+      parentage_second_defendant_fields.update({
+        "def2_street": def2_street,
+        "def2_unit": def2_unit,
+        "def2_city": def2_city,
+        "def2_state": def2_state,
+        "def2_zip": def2_zip,
+      })
+---
 attachment:
   name: Complaint to Establish Parentage
   filename: complaint_to_establish_parentage
   variable name: parentage_form
   pdf template file: complaint_to_establish_parentage.pdf
+  code: parentage_second_defendant_fields
   fields:
   - caption_plaintiff_first: ${ plaintiff_first }
   - caption_plaintiff_middle: ${ plaintiff_middle[:1] }
@@ -830,19 +890,40 @@ attachment:
   - caption_def1_first: ${ def1_first }
   - caption_def1_middle: ${ def1_middle[:1] }
   - caption_def1_last: ${ def1_last }
-  - caption_def2_first: ${ def2_first if number_defendants == 'two' else "" }
-  - caption_def2_middle: ${ def2_middle[:1] if number_defendants == 'two' else "" }
-  - caption_def2_last: ${ def2_last if number_defendants == 'two' else "" }
   - division: ${ division }
   - docket_number: ${ docket_number }
-  - child_first: ${ child_first if birth_state == 'born' else "" }
-  - child_middle: ${ child_middle if birth_state == 'born' else "" }
-  - child_last: ${ child_last if birth_state == 'born' else "" }
-  - child_street: ${ child_street if birth_state == 'born' else "" }
-  - child_unit: ${ child_unit if birth_state == 'born' else "" }
-  - child_city: ${ child_city if birth_state == 'born' else "" }
-  - child_state: ${ child_state if birth_state == 'born' else "" }
-  - child_zip: ${ child_zip if birth_state == 'born' else "" }
+  - child_first: |
+      % if birth_state == 'born':
+      ${ child_first }
+      % endif
+  - child_middle: |
+      % if birth_state == 'born':
+      ${ child_middle }
+      % endif
+  - child_last: |
+      % if birth_state == 'born':
+      ${ child_last }
+      % endif
+  - child_street: |
+      % if birth_state == 'born':
+      ${ child_street }
+      % endif
+  - child_unit: |
+      % if birth_state == 'born':
+      ${ child_unit }
+      % endif
+  - child_city: |
+      % if birth_state == 'born':
+      ${ child_city }
+      % endif
+  - child_state: |
+      % if birth_state == 'born':
+      ${ child_state }
+      % endif
+  - child_zip: |
+      % if birth_state == 'born':
+      ${ child_zip }
+      % endif
   - plaintiff_first: ${ plaintiff_first }
   - plaintiff_middle: ${ plaintiff_middle }
   - plaintiff_last: ${ plaintiff_last }
@@ -853,10 +934,22 @@ attachment:
   - plaintiff_zip: ${ plaintiff_zip }
   - plaintiff_phone: ${ plaintiff_phone }
   - plaintiff_email: ${ plaintiff_email }
-  - birth_date: ${ birth_date if birth_state == 'born' else "" }
-  - child_age: ${ child_age if birth_state == 'born' else "" }
-  - due_month: ${ due_month if birth_state == 'expected' else "" }
-  - due_place: ${ due_place if birth_state == 'expected' else "" }
+  - birth_date: |
+      % if birth_state == 'born':
+      ${ birth_date }
+      % endif
+  - child_age: |
+      % if birth_state == 'born':
+      ${ child_age }
+      % endif
+  - due_month: |
+      % if birth_state == 'expected':
+      ${ due_month }
+      % endif
+  - due_place: |
+      % if birth_state == 'expected':
+      ${ due_place }
+      % endif
   - unborn: ${ birth_state == "expected" }
   - cannot_get_certificate: ${ birth_state == "born" and cannot_get_certificate }
   - return_copies: ${ return_copies }
@@ -874,109 +967,152 @@ attachment:
   - agency_dor: ${ agency_filing and agency_type == "dor" }
   - agency_dcf: ${ agency_filing and agency_type == "dcf" }
   - agency_other: ${ agency_filing and agency_type == "other" }
-  - agency_name: ${ agency_name if agency_filing and agency_type == "other" else "" }
-  - agency_street: ${ agency_street if agency_filing else "" }
-  - agency_unit: ${ agency_unit if agency_filing else "" }
-  - agency_city: ${ agency_city if agency_filing else "" }
-  - agency_state: ${ agency_state if agency_filing else "" }
-  - agency_zip: ${ agency_zip if agency_filing else "" }
-  - agency_phone: ${ agency_phone if agency_filing else "" }
-  - agency_email: ${ agency_email if agency_filing else "" }
+  - agency_name: |
+      % if agency_filing and agency_type == 'other':
+      ${ agency_name }
+      % endif
+  - agency_street: |
+      % if agency_filing:
+      ${ agency_street }
+      % endif
+  - agency_unit: |
+      % if agency_filing:
+      ${ agency_unit }
+      % endif
+  - agency_city: |
+      % if agency_filing:
+      ${ agency_city }
+      % endif
+  - agency_state: |
+      % if agency_filing:
+      ${ agency_state }
+      % endif
+  - agency_zip: |
+      % if agency_filing:
+      ${ agency_zip }
+      % endif
+  - agency_phone: |
+      % if agency_filing:
+      ${ agency_phone }
+      % endif
+  - agency_email: |
+      % if agency_filing:
+      ${ agency_email }
+      % endif
   - def1_first: ${ def1_first }
   - def1_middle: ${ def1_middle }
   - def1_last: ${ def1_last }
-  - def1_street: ${ def1_street if known_def1 == "current" else "" }
-  - def1_unit: ${ def1_unit if known_def1 == "current" else "" }
-  - def1_city: ${ def1_city if known_def1 == "current" else "" }
-  - def1_state: ${ def1_state if known_def1 == "current" else "" }
-  - def1_zip: ${ def1_zip if known_def1 == "current" else "" }
-  - def1_phone: ${ def1_phone if known_def1 != "last" else "" }
-  - def1_email: ${ def1_email if known_def1 != "last" else "" }
-  - def1_last_street: ${ def1_last_street if known_def1 == "last" else "" }
-  - def1_last_unit: ${ def1_last_unit if known_def1 == "last" else "" }
-  - def1_last_city: ${ def1_last_city if known_def1 == "last" else "" }
-  - def1_last_state: ${ def1_last_state if known_def1 == "last" else "" }
-  - def1_last_zip: ${ def1_last_zip if known_def1 == "last" else "" }
-  - def1_last_phone: ${ def1_last_phone if known_def1 == "last" else "" }
-  - def1_last_email: ${ def1_last_email if known_def1 == "last" else "" }
+  - def1_street: |
+      % if known_def1 == 'current':
+      ${ def1_street }
+      % endif
+  - def1_unit: |
+      % if known_def1 == 'current':
+      ${ def1_unit }
+      % endif
+  - def1_city: |
+      % if known_def1 == 'current':
+      ${ def1_city }
+      % endif
+  - def1_state: |
+      % if known_def1 == 'current':
+      ${ def1_state }
+      % endif
+  - def1_zip: |
+      % if known_def1 == 'current':
+      ${ def1_zip }
+      % endif
+  - def1_phone: |
+      % if known_def1 != 'last':
+      ${ def1_phone }
+      % endif
+  - def1_email: |
+      % if known_def1 != 'last':
+      ${ def1_email }
+      % endif
+  - def1_last_street: |
+      % if known_def1 == 'last':
+      ${ def1_last_street }
+      % endif
+  - def1_last_unit: |
+      % if known_def1 == 'last':
+      ${ def1_last_unit }
+      % endif
+  - def1_last_city: |
+      % if known_def1 == 'last':
+      ${ def1_last_city }
+      % endif
+  - def1_last_state: |
+      % if known_def1 == 'last':
+      ${ def1_last_state }
+      % endif
+  - def1_last_zip: |
+      % if known_def1 == 'last':
+      ${ def1_last_zip }
+      % endif
+  - def1_last_phone: |
+      % if known_def1 == 'last':
+      ${ def1_last_phone }
+      % endif
+  - def1_last_email: |
+      % if known_def1 == 'last':
+      ${ def1_last_email }
+      % endif
   - def1_unknown_address: ${ known_def1 == "last" }
   - def1_gave_birth: ${ def1_role == "gave_birth" }
   - def1_presumed: ${ def1_role == "presumed" }
   - def1_genetic: ${ def1_role == "genetic" }
   - def1_married: ${ def1_role != "gave_birth" and def1_marriage == "married" }
   - def1_unmarried: ${ def1_role != "gave_birth" and def1_marriage == "unmarried" }
-  - def2_first: ${ def2_first if number_defendants == 'two' else "" }
-  - def2_middle: ${ def2_middle if number_defendants == 'two' else "" }
-  - def2_last: ${ def2_last if number_defendants == 'two' else "" }
-  - def2_street: ${ def2_street if number_defendants == 'two' and known_def2 == "current" else "" }
-  - def2_unit: ${ def2_unit if number_defendants == 'two' and known_def2 == "current" else "" }
-  - def2_city: ${ def2_city if number_defendants == 'two' and known_def2 == "current" else "" }
-  - def2_state: ${ def2_state if number_defendants == 'two' and known_def2 == "current" else "" }
-  - def2_zip: ${ def2_zip if number_defendants == 'two' and known_def2 == "current" else "" }
-  - def2_phone: ${ def2_phone if number_defendants == 'two' and known_def2 != "last" else "" }
-  - def2_email: ${ def2_email if number_defendants == 'two' and known_def2 != "last" else "" }
-  - def2_last_street: ${ def2_last_street if number_defendants == 'two' and known_def2 == "last" else
-      "" }
-  - def2_last_unit: ${ def2_last_unit if number_defendants == 'two' and known_def2 == "last" else ""
-      }
-  - def2_last_city: ${ def2_last_city if number_defendants == 'two' and known_def2 == "last" else ""
-      }
-  - def2_last_state: ${ def2_last_state if number_defendants == 'two' and known_def2 == "last" else ""
-      }
-  - def2_last_zip: ${ def2_last_zip if number_defendants == 'two' and known_def2 == "last" else "" }
-  - def2_last_phone: ${ def2_last_phone if number_defendants == 'two' and known_def2 == "last" else ""
-      }
-  - def2_last_email: ${ def2_last_email if number_defendants == 'two' and known_def2 == "last" else ""
-      }
-  - def2_unknown_address: ${ number_defendants == 'two' and known_def2 == "last" }
-  - def2_gave_birth: ${ number_defendants == 'two' and def2_role == "gave_birth" }
-  - def2_presumed: ${ number_defendants == 'two' and def2_role == "presumed" }
-  - def2_genetic: ${ number_defendants == 'two' and def2_role == "genetic" }
-  - def2_married: ${ number_defendants == 'two' and def2_role != "gave_birth" and def2_marriage == "married" }
-  - def2_unmarried: ${ number_defendants == 'two' and def2_role != "gave_birth" and def2_marriage == "unmarried" }
   - parent_plaintiff: ${ parent_plaintiff }
-  - parent_plaintiff_name: ${ " ".join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last]))
-      if parent_plaintiff else "" }
+  - parent_plaintiff_name: |
+      % if parent_plaintiff:
+      ${ ' '.join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last])) }
+      % endif
   - parent_def1: ${ parent_def1 }
-  - parent_def1_name: ${ " ".join(filter(None, [def1_first, def1_middle, def1_last])) if parent_def1
-      else "" }
-  - parent_def2: ${ number_defendants == 'two' and parent_def2 }
-  - parent_def2_name: ${ " ".join(filter(None, [def2_first, def2_middle, def2_last])) if number_defendants
-      == 'two' and parent_def2 else "" }
+  - parent_def1_name: |
+      % if parent_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
   - time_plaintiff: ${ time_plaintiff }
-  - time_plaintiff_name: ${ " ".join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last]))
-      if time_plaintiff else "" }
+  - time_plaintiff_name: |
+      % if time_plaintiff:
+      ${ ' '.join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last])) }
+      % endif
   - time_def1: ${ time_def1 }
-  - time_def1_name: ${ " ".join(filter(None, [def1_first, def1_middle, def1_last])) if time_def1
-      else "" }
-  - time_def2: ${ number_defendants == 'two' and time_def2 }
-  - time_def2_name: ${ " ".join(filter(None, [def2_first, def2_middle, def2_last])) if number_defendants
-      == 'two' and time_def2 else "" }
+  - time_def1_name: |
+      % if time_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
   - support_plaintiff: ${ support_plaintiff }
-  - support_plaintiff_name: ${ " ".join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last]))
-      if support_plaintiff else "" }
+  - support_plaintiff_name: |
+      % if support_plaintiff:
+      ${ ' '.join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last])) }
+      % endif
   - support_def1: ${ support_def1 }
-  - support_def1_name: ${ " ".join(filter(None, [def1_first, def1_middle, def1_last])) if support_def1
-      else "" }
-  - support_def2: ${ number_defendants == 'two' and support_def2 }
-  - support_def2_name: ${ " ".join(filter(None, [def2_first, def2_middle, def2_last])) if number_defendants
-      == 'two' and support_def2 else "" }
+  - support_def1_name: |
+      % if support_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
   - insurance_plaintiff: ${ insurance_plaintiff }
-  - insurance_plaintiff_name: ${ " ".join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last]))
-      if insurance_plaintiff else "" }
+  - insurance_plaintiff_name: |
+      % if insurance_plaintiff:
+      ${ ' '.join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last])) }
+      % endif
   - insurance_def1: ${ insurance_def1 }
-  - insurance_def1_name: ${ " ".join(filter(None, [def1_first, def1_middle, def1_last])) if insurance_def1
-      else "" }
-  - insurance_def2: ${ number_defendants == 'two' and insurance_def2 }
-  - insurance_def2_name: ${ " ".join(filter(None, [def2_first, def2_middle, def2_last])) if number_defendants
-      == 'two' and insurance_def2 else "" }
+  - insurance_def1_name: |
+      % if insurance_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
   - custody: ${ legal_custody != "skip" or physical_custody != "skip" }
   - sole_legal: ${ legal_custody == "sole" }
   - joint_legal: ${ legal_custody == "joint" }
   - sole_physical: ${ physical_custody == "sole" }
   - shared_physical: ${ physical_custody == "shared" }
-  - custody_names: ${ custody_names if legal_custody != "skip" or physical_custody != "skip" else
-      "" }
+  - custody_names: |
+      % if legal_custody != 'skip' or physical_custody != 'skip':
+      ${ custody_names }
+      % endif
   - time: ${ (time_plaintiff) or (time_def1) or (number_defendants == 'two' and time_def2) }
   - support: ${ (support_plaintiff) or (support_def1) or (number_defendants == 'two' and support_def2)
       }
@@ -984,28 +1120,69 @@ attachment:
       }
   - new_certificate: ${ new_certificate }
   - new_name: ${ new_name }
-  - new_first: ${ new_first if new_name else "" }
-  - new_middle: ${ new_middle if new_name else "" }
-  - new_last: ${ new_last if new_name else "" }
+  - new_first: |
+      % if new_name:
+      ${ new_first }
+      % endif
+  - new_middle: |
+      % if new_name:
+      ${ new_middle }
+      % endif
+  - new_last: |
+      % if new_name:
+      ${ new_last }
+      % endif
   - restraint: ${ (restraint_def1) or (number_defendants == 'two' and restraint_def2) }
   - restraint_def1: ${ restraint_def1 }
-  - restraint_def2: ${ number_defendants == 'two' and restraint_def2 }
   - interpreter: ${ interpreter }
   - extra: ${ extra }
-  - restraint_def1_name: ${ " ".join(filter(None, [def1_first, def1_middle, def1_last])) if restraint_def1
-      else "" }
-  - restraint_def2_name: ${ " ".join(filter(None, [def2_first, def2_middle, def2_last])) if number_defendants
-      == 'two' and restraint_def2 else "" }
-  - language: ${ language if interpreter else "" }
-  - extra_text: ${ extra_text if extra else "" }
+  - restraint_def1_name: |
+      % if restraint_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
+  - language: |
+      % if interpreter:
+      ${ language }
+      % endif
+  - extra_text: |
+      % if extra:
+      ${ extra_text }
+      % endif
   - printed_plaintiff: ${ " ".join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last]))
       }
-  - printed_lawyer: ${ printed_lawyer if has_lawyer else "" }
-  - lawyer_street: ${ lawyer_street if has_lawyer else "" }
-  - lawyer_unit: ${ lawyer_unit if has_lawyer else "" }
-  - lawyer_city: ${ lawyer_city if has_lawyer else "" }
-  - lawyer_state: ${ lawyer_state if has_lawyer else "" }
-  - lawyer_zip: ${ lawyer_zip if has_lawyer else "" }
-  - lawyer_phone: ${ lawyer_phone if has_lawyer else "" }
-  - lawyer_bar: ${ lawyer_bar if has_lawyer else "" }
-  - lawyer_email: ${ lawyer_email if has_lawyer else "" }
+  - printed_lawyer: |
+      % if has_lawyer:
+      ${ printed_lawyer }
+      % endif
+  - lawyer_street: |
+      % if has_lawyer:
+      ${ lawyer_street }
+      % endif
+  - lawyer_unit: |
+      % if has_lawyer:
+      ${ lawyer_unit }
+      % endif
+  - lawyer_city: |
+      % if has_lawyer:
+      ${ lawyer_city }
+      % endif
+  - lawyer_state: |
+      % if has_lawyer:
+      ${ lawyer_state }
+      % endif
+  - lawyer_zip: |
+      % if has_lawyer:
+      ${ lawyer_zip }
+      % endif
+  - lawyer_phone: |
+      % if has_lawyer:
+      ${ lawyer_phone }
+      % endif
+  - lawyer_bar: |
+      % if has_lawyer:
+      ${ lawyer_bar }
+      % endif
+  - lawyer_email: |
+      % if has_lawyer:
+      ${ lawyer_email }
+      % endif
