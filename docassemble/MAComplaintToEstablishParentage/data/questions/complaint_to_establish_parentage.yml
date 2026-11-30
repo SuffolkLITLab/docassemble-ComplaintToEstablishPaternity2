@@ -1,0 +1,1188 @@
+---
+include:
+- docassemble.AssemblyLine:assembly_line.yml
+- docassemble.LITLabTheme:main.yml
+---
+metadata:
+  can_I_use_this_form: |
+    Use one complaint for each child. This interview is for a request to establish a legal parent. If the legal parents are already established and you only need support, custody, or parenting time, a different form may fit.
+  before_you_start: |
+    Gather the names of the people in the case and the contact details you know. For a child already born, gather the birth details and any certified birth certificate you have. For an expected child, have the due month and expected place of birth ready. Think about the orders you want. If sharing an address could put someone at risk, ask the court how to protect it before you enter it.
+  title: Ask the court to establish parentage
+  short title: Establish parentage
+  description: |
+    Ask the Massachusetts Probate and Family Court to decide who a child’s legal parent is. This interview fills out the Complaint to Establish Parentage (CJD 106), sometimes called a paternity complaint. You can also use the complaint to ask for child support, custody, or parenting time as part of the parentage case. Have the names and birth details ready. When you finish, print and sign the complaint, file it with the court, and follow the court’s steps to serve the other parties.
+  jurisdiction: NAM-US-US+MA
+  authors:
+  - Shana Cote
+  - krajusu
+  - Suffolk LIT Lab
+  form_numbers:
+  - CJD 106
+  original_form:
+  - https://www.mass.gov/doc/complaint-to-establish-parentage-cjd-106/download
+  LIST_topics:
+  - FA-12-00-00-00
+  tags:
+  - FA-12-00-00-00
+  allowed_courts:
+  - Probate and Family Court
+  typical_role: plaintiff
+  estimated_completion_minutes: 30
+  estimated_completion_delta: 10
+  form_titles:
+  - Complaint to Establish Parentage
+  help_page_url: https://www.mass.gov/info-details/instructions-complaint-to-establish-parentage
+  help_page_title: How to file a complaint to establish parentage
+  when_you_are_finished: |
+    Check the complaint, then print, sign, and date page 4. If you have a lawyer, they also sign. Check the court’s filing instructions for the fee or fee waiver and other papers you may need. File with the Probate and Family Court. Follow the court’s directions to serve each defendant.
+  integrated_efiling: false
+  integrated_email_filing: false
+  languages:
+  - en
+  review_date: '2026-11-29'
+  maturity: testing
+  update_notes: Updated the interview, checked the court templates, and tested completed PDFs in November
+    2026.
+  original_form_published_on: '2025-01-01'
+---
+mandatory: true
+code: |-
+  if not correct_form:
+    different_form
+  division
+  birth_state
+  if birth_state == 'born':
+    child_first
+  if birth_state == 'born':
+    child_street
+  if birth_state == 'born':
+    birth_date
+  if birth_state == 'expected':
+    due_month
+  return_copies
+  plaintiff_first
+  plaintiff_street
+  plaintiff_phone
+  plaintiff_role
+  agency_filing
+  if agency_filing:
+    agency_type
+  if agency_filing:
+    agency_street
+  if agency_filing:
+    agency_phone
+  number_defendants
+  def1_first
+  known_def1
+  if known_def1 == "none":
+    no_address_help
+  if known_def1 == "current":
+    def1_street
+  if known_def1 != "last":
+    def1_phone
+  if known_def1 == "last":
+    def1_last_street
+  if known_def1 == "last":
+    def1_last_phone
+  def1_role
+  if number_defendants == 'two':
+    def2_first
+  if number_defendants == 'two':
+    known_def2
+  if number_defendants == 'two' and known_def2 == "none":
+    no_address_help
+  if number_defendants == 'two' and known_def2 == "current":
+    def2_street
+  if number_defendants == 'two' and known_def2 != "last":
+    def2_phone
+  if number_defendants == 'two' and known_def2 == "last":
+    def2_last_street
+  if number_defendants == 'two' and known_def2 == "last":
+    def2_last_phone
+  if number_defendants == 'two':
+    def2_role
+  if def1_role != "gave_birth":
+    def1_marriage
+  if number_defendants == "two" and def2_role != "gave_birth":
+    def2_marriage
+  parent_plaintiff
+  time_plaintiff
+  support_plaintiff
+  insurance_plaintiff
+  restraint_def1
+  legal_custody
+  if legal_custody != "skip" or physical_custody != "skip":
+    custody_names
+  new_certificate
+  if new_name:
+    new_first
+  if interpreter:
+    language
+  if extra:
+    extra_text
+  has_lawyer
+  if has_lawyer:
+    printed_lawyer
+  if has_lawyer:
+    lawyer_street
+  if has_lawyer:
+    lawyer_phone
+  parentage_preview
+  parentage_download
+---
+id: scope
+question: Are you asking a Massachusetts Probate and Family Court to decide who a child’s legal parent
+  is?
+subquestion: The other parties may see addresses you enter on the complaint. If sharing an address could put someone in danger, ask a Court Service Center about protecting it before you enter it. Use one complaint per child. The court describes this form for parents who never married
+  each other. If everyone who needs to be named a legal parent is already legally recognized and you only need custody or support, or if
+  your claim is based on assisted reproduction or being a de facto parent, choose No. If you are
+  unsure, ask a Court Service Center before you continue.
+fields:
+  - no label: correct_form
+    datatype: yesnoradio
+---
+id: other parentage forms
+event: different_form
+question: A different form may fit your case
+subquestion: '[Find the court’s parentage forms](https://www.mass.gov/lists/probate-and-family-court-forms-for-actions-involving-parentage-of-children-and-child-support-custody-and-parenting-time-for-unmarried-parents).
+  A Court Service Center can help you find the right one.'
+buttons:
+- Exit: exit
+---
+id: case
+question: Which Probate and Family Court division will handle your case?
+fields:
+- Division: division
+  choices:
+  - Barnstable
+  - Berkshire
+  - Bristol
+  - Dukes
+  - Essex
+  - Franklin
+  - Hampden
+  - Hampshire
+  - Middlesex
+  - Nantucket
+  - Norfolk
+  - Plymouth
+  - Suffolk
+  - Worcester
+- Case number, if assigned: docket_number
+  required: false
+---
+id: birth
+question: Has the child been born?
+fields:
+- Choose one: birth_state
+  choices:
+  - 'Yes': born
+  - 'No': expected
+---
+id: child name
+question: What is the child's full name?
+fields:
+- First name: child_first
+- Middle name: child_middle
+  required: false
+- Last name: child_last
+---
+id: child address
+question: Where does the child live?
+fields:
+- Street address: child_street
+  required: false
+- Apartment or unit: child_unit
+  required: false
+- City or town: child_city
+  required: false
+- State: child_state
+  required: false
+- ZIP code: child_zip
+  required: false
+---
+id: birthdate
+question: When was the child born?
+fields:
+- Birth date: birth_date
+  datatype: date
+  max: ${ today() }
+- Current age (include months for a baby): child_age
+---
+id: expected
+question: When and where is the child due?
+fields:
+- Month and year: due_month
+- Expected place of birth: due_place
+---
+id: certificate
+question: What about the birth certificate?
+fields:
+- I cannot legally get a current certified birth certificate: cannot_get_certificate
+  datatype: yesno
+  show if:
+    code: birth_state == "born"
+- I want the court to return my certified papers: return_copies
+  datatype: yesno
+subquestion: For a child who has been born, the court asks for a birth certificate certified within the last six months. If you
+  cannot get one, read the filing instructions about asking the court to get it or to let you file
+  it later.
+---
+id: plaintiff name
+question: What is the plaintiff’s full name?
+fields:
+- First name: plaintiff_first
+- Middle name: plaintiff_middle
+  required: false
+- Last name: plaintiff_last
+---
+id: plaintiff address
+question: What is the plaintiff’s address?
+fields:
+- Street address: plaintiff_street
+  required: false
+- Apartment or unit: plaintiff_unit
+  required: false
+- City or town: plaintiff_city
+  required: false
+- State: plaintiff_state
+  required: false
+- ZIP code: plaintiff_zip
+  required: false
+---
+id: plaintiff contact
+question: How can the court reach the plaintiff?
+fields:
+- Phone number: plaintiff_phone
+  required: false
+- Email: plaintiff_email
+  required: false
+  datatype: email
+---
+id: role
+question: How is the plaintiff connected to the child?
+fields:
+- Choose the role on the court form: plaintiff_role
+  choices:
+  - Person who gave birth: gave_birth
+  - Alleged genetic parent: genetic
+  - Presumed parent: presumed
+  - The child: child
+  - Guardian of the child: guardian
+  - Next of kin of the child: next_of_kin
+  - Spouse of the person who gave birth at birth or conception: spouse
+  - Parent or personal representative of the person who gave birth, if that person died or abandoned the child: birth_parent_representative
+  - “A parent or personal representative of the other parent if the other parent has died who gave birth to the Child” (court form wording): other_parent_representative
+  - A person standing in a parental relation to the child: parental_relation
+---
+id: agency
+question: Is a government agency filing this case?
+fields:
+- An agency is filing under its legal authority: agency_filing
+  datatype: yesno
+---
+id: agency info
+question: Which agency is filing?
+fields:
+- Agency: agency_type
+  choices:
+  - Department of Revenue: dor
+  - Department of Children and Families: dcf
+  - Other: other
+- Other agency name: agency_name
+  show if:
+    variable: agency_type
+    is: other
+---
+id: agency address
+question: What is the agency’s address?
+fields:
+- Street address: agency_street
+  required: false
+- Apartment or unit: agency_unit
+  required: false
+- City or town: agency_city
+  required: false
+- State: agency_state
+  required: false
+- ZIP code: agency_zip
+  required: false
+---
+id: agency contact
+question: How can the court reach the agency?
+fields:
+- Phone number: agency_phone
+  required: false
+- Email: agency_email
+  required: false
+  datatype: email
+---
+id: defendant count
+question: How many defendants will you name?
+fields:
+- Choose one: number_defendants
+  choices:
+  - One: one
+  - Two: two
+---
+id: no known defendant address
+continue button field: no_address_help
+question: What if you do not know any address?
+subquestion: |
+  The complaint asks for a last known address. Ask a Court Service Center for help. We will leave the address blank. The court form says to file a Motion for Service by Alternate Means and Affidavit of Diligent Search (CJP 31) with a Military Affidavit (TC0002) when the address or whereabouts is unknown.
+---
+id: def1 name
+question: What is defendant 1’s full name?
+fields:
+- First name: def1_first
+- Middle name: def1_middle
+  required: false
+- Last name: def1_last
+---
+id: def1 known
+question: Do you know the current address for defendant 1?
+fields:
+- Address: known_def1
+  choices:
+  - Yes, I know the current address: current
+  - No, but I know a past address: last
+  - No, I do not know any address: none
+---
+id: def1 address
+question: What is the current address for defendant 1?
+fields:
+- Street address: def1_street
+  required: true
+- Apartment or unit: def1_unit
+  required: false
+- City or town: def1_city
+  required: true
+- State: def1_state
+  required: true
+- ZIP code: def1_zip
+  required: false
+---
+id: def1 contact
+question: What contact details do you have for defendant 1?
+fields:
+- Phone number: def1_phone
+  required: false
+- Email: def1_email
+  required: false
+  datatype: email
+---
+id: def1 last address
+question: What is the last address for defendant 1?
+fields:
+- Street address: def1_last_street
+  required: false
+- Apartment or unit: def1_last_unit
+  required: false
+- City or town: def1_last_city
+  required: false
+- State: def1_last_state
+  required: false
+- ZIP code: def1_last_zip
+  required: false
+validation code: |
+  if not any([def1_last_street, def1_last_city, def1_last_state, def1_last_zip]):
+    validation_error("Enter the part of the address you know, or go back and choose that you know no address.")
+---
+id: def1 last contact
+question: What contact details do you have for defendant 1?
+fields:
+- Phone number: def1_last_phone
+  required: false
+- Email: def1_last_email
+  required: false
+  datatype: email
+---
+id: def1 role
+question: How is defendant 1 connected to the child?
+fields:
+- Role: def1_role
+  choices:
+  - Person who gave birth: gave_birth
+  - Presumed parent: presumed
+  - Alleged genetic parent: genetic
+---
+if: def1_role != "gave_birth"
+id: marriage to defendant 1
+question: What should the court form say about marriage to defendant 1?
+subquestion: |
+  The form asks whether the person who gave birth was married to this defendant at birth or within the 300 days before birth.
+  % if birth_state == "expected":
+  You said the child has not been born. Leave both boxes blank if you cannot answer that statement. Ask the court for help if needed.
+  % endif
+fields:
+- Choose one: def1_marriage
+  choices:
+  - Was married: married
+  - Was not married: unmarried
+  - I cannot answer (leave both boxes blank): unknown
+---
+id: def2 name
+question: What is defendant 2’s full name?
+fields:
+- First name: def2_first
+- Middle name: def2_middle
+  required: false
+- Last name: def2_last
+---
+id: def2 known
+question: Do you know the current address for defendant 2?
+fields:
+- Address: known_def2
+  choices:
+  - Yes, I know the current address: current
+  - No, but I know a past address: last
+  - No, I do not know any address: none
+---
+id: def2 address
+question: What is the current address for defendant 2?
+fields:
+- Street address: def2_street
+  required: true
+- Apartment or unit: def2_unit
+  required: false
+- City or town: def2_city
+  required: true
+- State: def2_state
+  required: true
+- ZIP code: def2_zip
+  required: false
+---
+id: def2 contact
+question: What contact details do you have for defendant 2?
+fields:
+- Phone number: def2_phone
+  required: false
+- Email: def2_email
+  required: false
+  datatype: email
+---
+id: def2 last address
+question: What is the last address for defendant 2?
+fields:
+- Street address: def2_last_street
+  required: false
+- Apartment or unit: def2_last_unit
+  required: false
+- City or town: def2_last_city
+  required: false
+- State: def2_last_state
+  required: false
+- ZIP code: def2_last_zip
+  required: false
+validation code: |
+  if not any([def2_last_street, def2_last_city, def2_last_state, def2_last_zip]):
+    validation_error("Enter the part of the address you know, or go back and choose that you know no address.")
+---
+id: def2 last contact
+question: What contact details do you have for defendant 2?
+fields:
+- Phone number: def2_last_phone
+  required: false
+- Email: def2_last_email
+  required: false
+  datatype: email
+---
+id: def2 role
+question: How is defendant 2 connected to the child?
+fields:
+- Role: def2_role
+  choices:
+  - Person who gave birth: gave_birth
+  - Presumed parent: presumed
+  - Alleged genetic parent: genetic
+---
+if: def2_role != "gave_birth"
+id: marriage to defendant 2
+question: What should the court form say about marriage to defendant 2?
+subquestion: |
+  The form asks whether the person who gave birth was married to this defendant at birth or within the 300 days before birth.
+  % if birth_state == "expected":
+  You said the child has not been born. Leave both boxes blank if you cannot answer that statement. Ask the court for help if needed.
+  % endif
+fields:
+- Choose one: def2_marriage
+  choices:
+  - Was married: married
+  - Was not married: unmarried
+  - I cannot answer (leave both boxes blank): unknown
+---
+id: parent
+question: Who do you want the court to name as a legal parent?
+fields:
+- Plaintiff: parent_plaintiff
+  datatype: yesno
+- Defendant 1: parent_def1
+  datatype: yesno
+- Defendant 2: parent_def2
+  datatype: yesno
+  show if:
+    code: number_defendants == 'two'
+subquestion: Check each person this request applies to.
+validation code: |-
+  if not (parent_plaintiff or parent_def1 or (number_defendants == 'two' and parent_def2)):
+    validation_error("Choose at least one person.")
+---
+id: time
+question: Who should have parenting time?
+fields:
+- Plaintiff: time_plaintiff
+  datatype: yesno
+- Defendant 1: time_def1
+  datatype: yesno
+- Defendant 2: time_def2
+  datatype: yesno
+  show if:
+    code: number_defendants == 'two'
+subquestion: Check each person this request applies to. Leave all boxes blank to skip this request.
+---
+id: support
+question: Who should pay child support?
+fields:
+- Plaintiff: support_plaintiff
+  datatype: yesno
+- Defendant 1: support_def1
+  datatype: yesno
+- Defendant 2: support_def2
+  datatype: yesno
+  show if:
+    code: number_defendants == 'two'
+subquestion: Check each person this request applies to. Leave all boxes blank to skip this request.
+---
+id: insurance
+question: Who should pay for health, dental, or vision insurance?
+fields:
+- Plaintiff: insurance_plaintiff
+  datatype: yesno
+- Defendant 1: insurance_def1
+  datatype: yesno
+- Defendant 2: insurance_def2
+  datatype: yesno
+  show if:
+    code: number_defendants == 'two'
+subquestion: Check each person this request applies to. Leave all boxes blank to skip this request.
+---
+id: restraint
+question: Should the court stop a defendant from restricting the personal liberty of the plaintiff or child?
+fields:
+- Defendant 1: restraint_def1
+  datatype: yesno
+- Defendant 2: restraint_def2
+  datatype: yesno
+  show if:
+    code: number_defendants == 'two'
+subquestion: Check each person this request applies to. Leave all boxes blank to skip this request.
+---
+id: custody
+question: What custody order do you want?
+fields:
+- Who should make major decisions?: legal_custody
+  choices:
+  - Skip this request: skip
+  - One person (sole legal custody): sole
+  - Both (joint legal custody): joint
+- Where should the child live?: physical_custody
+  choices:
+  - Skip this request: skip
+  - With one person (sole physical custody): sole
+  - With both (shared physical custody): shared
+---
+id: custody people
+question: Who should get the custody you chose?
+subquestion: Give full names. If different people will have legal and physical custody, label each name with the kind of custody you want them to have.
+fields:
+- Names: custody_names
+---
+id: additional
+question: What else do you want the court to order?
+fields:
+- Issue a new birth certificate: new_certificate
+  datatype: yesno
+- Change the child’s name and issue a new birth certificate: new_name
+  datatype: yesno
+- Provide an interpreter at hearings: interpreter
+  datatype: yesno
+- I have another request: extra
+  datatype: yesno
+---
+id: new name
+question: What is the child’s proposed full name?
+fields:
+- First name: new_first
+- Middle name: new_middle
+  required: false
+- Last name: new_last
+---
+id: language
+question: What language do you need?
+fields:
+- Language: language
+---
+id: other
+question: What else are you asking for?
+fields:
+- Other requests: extra_text
+  input type: area
+  maxlength: 420
+---
+id: lawyer
+question: Does the plaintiff have a lawyer?
+fields:
+- The plaintiff has a lawyer: has_lawyer
+  datatype: yesno
+---
+id: lawyer details
+question: What is the lawyer’s name and bar number?
+fields:
+- Full name: printed_lawyer
+- BBO number: lawyer_bar
+---
+id: lawyer address
+question: What is the lawyer’s office address?
+fields:
+- Street address: lawyer_street
+  required: false
+- Apartment or unit: lawyer_unit
+  required: false
+- City or town: lawyer_city
+  required: false
+- State: lawyer_state
+  required: false
+- ZIP code: lawyer_zip
+  required: false
+---
+id: lawyer contact
+question: How can the court reach the lawyer?
+fields:
+- Phone number: lawyer_phone
+  required: false
+- Email: lawyer_email
+  required: false
+  datatype: email
+---
+id: parentage review
+event: review_parentage
+question: Review your answers
+review:
+- Edit: division
+  button: Which Probate and Family Court division will handle your case?
+- Edit: birth_state
+  button: Has the child been born?
+- Edit: child_first
+  button: What is the child's full name?
+  show if: birth_state == 'born'
+- Edit: child_street
+  button: Where does the child live?
+  show if: birth_state == 'born'
+- Edit: birth_date
+  button: When was the child born?
+  show if: birth_state == 'born'
+- Edit: due_month
+  button: When and where is the child due?
+  show if: birth_state == 'expected'
+- Edit: return_copies
+  button: What about the birth certificate?
+- Edit: plaintiff_first
+  button: What is the plaintiff’s full name?
+- Edit: plaintiff_street
+  button: What is the plaintiff’s address?
+- Edit: plaintiff_phone
+  button: How can the court reach the plaintiff?
+- Edit: plaintiff_role
+  button: How is the plaintiff connected to the child?
+- Edit: agency_filing
+  button: Is a government agency filing this case?
+- Edit: agency_type
+  button: Which agency is filing?
+  show if: agency_filing
+- Edit: agency_street
+  button: What is the agency’s address?
+  show if: agency_filing
+- Edit: agency_phone
+  button: How can the court reach the agency?
+  show if: agency_filing
+- Edit:
+  - number_defendants
+  - undefine:
+    - custody_names
+  - follow up:
+    - parent_plaintiff
+    - time_plaintiff
+    - support_plaintiff
+    - insurance_plaintiff
+    - restraint_def1
+    - legal_custody
+  button: How many defendants will you name?
+- Edit: def1_first
+  button: What is defendant 1’s full name?
+- Edit: known_def1
+  button: Do you know the current address for defendant 1?
+- Edit: def1_street
+  button: What is the current address for defendant 1?
+  show if: known_def1 == "current"
+- Edit: def1_phone
+  button: What contact details do you have for defendant 1?
+  show if: known_def1 != "last"
+- Edit: def1_last_street
+  button: What is the last address for defendant 1?
+  show if: known_def1 == "last"
+- Edit: def1_last_phone
+  button: What contact details do you have for defendant 1?
+  show if: known_def1 == "last"
+- Edit: def1_marriage
+  button: Marriage to defendant 1 at or before birth
+  show if: def1_role != "gave_birth"
+- Edit: def1_role
+  button: How is defendant 1 connected to the child?
+- Edit: def2_first
+  button: What is defendant 2’s full name?
+  show if: number_defendants == 'two'
+- Edit: known_def2
+  button: Do you know the current address for defendant 2?
+  show if: number_defendants == 'two'
+- Edit: def2_street
+  button: What is the current address for defendant 2?
+  show if: number_defendants == 'two' and known_def2 == "current"
+- Edit: def2_phone
+  button: What contact details do you have for defendant 2?
+  show if: number_defendants == 'two' and known_def2 != "last"
+- Edit: def2_last_street
+  button: What is the last address for defendant 2?
+  show if: number_defendants == 'two' and known_def2 == "last"
+- Edit: def2_last_phone
+  button: What contact details do you have for defendant 2?
+  show if: number_defendants == 'two' and known_def2 == "last"
+- Edit: def2_marriage
+  button: Marriage to defendant 2 at or before birth
+  show if: number_defendants == "two" and def2_role != "gave_birth"
+- Edit: def2_role
+  button: How is defendant 2 connected to the child?
+  show if: number_defendants == 'two'
+- Edit: parent_plaintiff
+  button: Who do you want the court to name as a legal parent?
+- Edit: time_plaintiff
+  button: Who should have parenting time?
+- Edit: support_plaintiff
+  button: Who should pay child support?
+- Edit: insurance_plaintiff
+  button: Who should pay for health, dental, or vision insurance?
+- Edit: restraint_def1
+  button: Should the court stop a defendant from restricting the personal liberty of the plaintiff or child?
+- Edit: legal_custody
+  button: What custody order do you want?
+- Edit: custody_names
+  button: Who should get the custody you chose?
+  show if: legal_custody != "skip" or physical_custody != "skip"
+- Edit: new_certificate
+  button: What else do you want the court to order?
+- Edit: new_first
+  button: What is the child’s proposed full name?
+  show if: new_name
+- Edit: language
+  button: What language do you need?
+  show if: interpreter
+- Edit: extra_text
+  button: What else are you asking for?
+  show if: extra
+- Edit: has_lawyer
+  button: Does the plaintiff have a lawyer?
+- Edit: printed_lawyer
+  button: What is the lawyer’s name and bar number?
+  show if: has_lawyer
+- Edit: lawyer_street
+  button: What is the lawyer’s office address?
+  show if: has_lawyer
+- Edit: lawyer_phone
+  button: How can the court reach the lawyer?
+  show if: has_lawyer
+---
+id: parentage preview
+reconsider: parentage_form
+question: Check your complaint before you print
+subquestion: |-
+  ${ parentage_form.pdf }
+
+  ${ action_button_html(url_action("review_parentage"), label="Edit answers") }
+continue button field: parentage_preview
+---
+id: parentage download
+event: parentage_download
+question: Print, sign, and file your complaint
+subquestion: |-
+  [Download your complaint](${ parentage_form.pdf.url_for() }). Sign and date page 4. If you have a lawyer, they also sign. File with the Probate and Family Court. Completing this interview does not file your case.
+
+  Check the [court’s filing instructions](https://www.mass.gov/info-details/instructions-complaint-to-establish-parentage) for the fee or fee waiver, birth certificate, custody disclosure, and other papers. If a defendant’s address or whereabouts is unknown, the form calls for a Motion for Service by Alternate Means and Affidavit of Diligent Search (CJP 31) and a Military Affidavit (TC0002). Follow the court’s directions to serve the summons and complaint.
+---
+# Leave all second-defendant widgets blank when the complaint names one defendant.
+reconsider: True
+code: |
+  parentage_second_defendant_fields = {}
+  if number_defendants == "two":
+    second_defendant_name = " ".join(filter(None, [def2_first, def2_middle, def2_last]))
+    parentage_second_defendant_fields.update({
+      "caption_def2_first": def2_first,
+      "caption_def2_middle": def2_middle[:1],
+      "caption_def2_last": def2_last,
+      "def2_first": def2_first,
+      "def2_middle": def2_middle,
+      "def2_last": def2_last,
+      "def2_unknown_address": known_def2 == 'last',
+      "def2_gave_birth": def2_role == 'gave_birth',
+      "def2_presumed": def2_role == 'presumed',
+      "def2_genetic": def2_role == 'genetic',
+      "def2_married": def2_role != 'gave_birth' and def2_marriage == 'married',
+      "def2_unmarried": def2_role != 'gave_birth' and def2_marriage == 'unmarried',
+      "parent_def2": parent_def2,
+      "time_def2": time_def2,
+      "support_def2": support_def2,
+      "insurance_def2": insurance_def2,
+      "restraint_def2": restraint_def2,
+    })
+    if restraint_def2:
+      parentage_second_defendant_fields["restraint_def2_name"] = second_defendant_name
+    if insurance_def2:
+      parentage_second_defendant_fields["insurance_def2_name"] = second_defendant_name
+    if support_def2:
+      parentage_second_defendant_fields["support_def2_name"] = second_defendant_name
+    if time_def2:
+      parentage_second_defendant_fields["time_def2_name"] = second_defendant_name
+    if parent_def2:
+      parentage_second_defendant_fields["parent_def2_name"] = second_defendant_name
+    if known_def2 == 'last':
+      parentage_second_defendant_fields.update({
+        "def2_last_street": def2_last_street,
+        "def2_last_unit": def2_last_unit,
+        "def2_last_city": def2_last_city,
+        "def2_last_state": def2_last_state,
+        "def2_last_zip": def2_last_zip,
+        "def2_last_phone": def2_last_phone,
+        "def2_last_email": def2_last_email,
+      })
+    if known_def2 != 'last':
+      parentage_second_defendant_fields.update({
+        "def2_phone": def2_phone,
+        "def2_email": def2_email,
+      })
+    if known_def2 == 'current':
+      parentage_second_defendant_fields.update({
+        "def2_street": def2_street,
+        "def2_unit": def2_unit,
+        "def2_city": def2_city,
+        "def2_state": def2_state,
+        "def2_zip": def2_zip,
+      })
+---
+attachment:
+  name: Complaint to Establish Parentage
+  filename: complaint_to_establish_parentage
+  variable name: parentage_form
+  pdf template file: complaint_to_establish_parentage.pdf
+  code: parentage_second_defendant_fields
+  fields:
+  - caption_plaintiff_first: ${ plaintiff_first }
+  - caption_plaintiff_middle: ${ plaintiff_middle[:1] }
+  - caption_plaintiff_last: ${ plaintiff_last }
+  - caption_def1_first: ${ def1_first }
+  - caption_def1_middle: ${ def1_middle[:1] }
+  - caption_def1_last: ${ def1_last }
+  - division: ${ division }
+  - docket_number: ${ docket_number }
+  - child_first: |
+      % if birth_state == 'born':
+      ${ child_first }
+      % endif
+  - child_middle: |
+      % if birth_state == 'born':
+      ${ child_middle }
+      % endif
+  - child_last: |
+      % if birth_state == 'born':
+      ${ child_last }
+      % endif
+  - child_street: |
+      % if birth_state == 'born':
+      ${ child_street }
+      % endif
+  - child_unit: |
+      % if birth_state == 'born':
+      ${ child_unit }
+      % endif
+  - child_city: |
+      % if birth_state == 'born':
+      ${ child_city }
+      % endif
+  - child_state: |
+      % if birth_state == 'born':
+      ${ child_state }
+      % endif
+  - child_zip: |
+      % if birth_state == 'born':
+      ${ child_zip }
+      % endif
+  - plaintiff_first: ${ plaintiff_first }
+  - plaintiff_middle: ${ plaintiff_middle }
+  - plaintiff_last: ${ plaintiff_last }
+  - plaintiff_street: ${ plaintiff_street }
+  - plaintiff_unit: ${ plaintiff_unit }
+  - plaintiff_city: ${ plaintiff_city }
+  - plaintiff_state: ${ plaintiff_state }
+  - plaintiff_zip: ${ plaintiff_zip }
+  - plaintiff_phone: ${ plaintiff_phone }
+  - plaintiff_email: ${ plaintiff_email }
+  - birth_date: |
+      % if birth_state == 'born':
+      ${ birth_date }
+      % endif
+  - child_age: |
+      % if birth_state == 'born':
+      ${ child_age }
+      % endif
+  - due_month: |
+      % if birth_state == 'expected':
+      ${ due_month }
+      % endif
+  - due_place: |
+      % if birth_state == 'expected':
+      ${ due_place }
+      % endif
+  - unborn: ${ birth_state == "expected" }
+  - cannot_get_certificate: ${ birth_state == "born" and cannot_get_certificate }
+  - return_copies: ${ return_copies }
+  - role_gave_birth: ${ plaintiff_role == "gave_birth" }
+  - role_spouse: ${ plaintiff_role == "spouse" }
+  - role_genetic: ${ plaintiff_role == "genetic" }
+  - role_birth_parent_representative: ${ plaintiff_role == "birth_parent_representative" }
+  - role_presumed: ${ plaintiff_role == "presumed" }
+  - role_child: ${ plaintiff_role == "child" }
+  - role_other_parent_representative: ${ plaintiff_role == "other_parent_representative" }
+  - role_guardian: ${ plaintiff_role == "guardian" }
+  - role_next_of_kin: ${ plaintiff_role == "next_of_kin" }
+  - role_parental_relation: ${ plaintiff_role == "parental_relation" }
+  - agency_filing: ${ agency_filing }
+  - agency_dor: ${ agency_filing and agency_type == "dor" }
+  - agency_dcf: ${ agency_filing and agency_type == "dcf" }
+  - agency_other: ${ agency_filing and agency_type == "other" }
+  - agency_name: |
+      % if agency_filing and agency_type == 'other':
+      ${ agency_name }
+      % endif
+  - agency_street: |
+      % if agency_filing:
+      ${ agency_street }
+      % endif
+  - agency_unit: |
+      % if agency_filing:
+      ${ agency_unit }
+      % endif
+  - agency_city: |
+      % if agency_filing:
+      ${ agency_city }
+      % endif
+  - agency_state: |
+      % if agency_filing:
+      ${ agency_state }
+      % endif
+  - agency_zip: |
+      % if agency_filing:
+      ${ agency_zip }
+      % endif
+  - agency_phone: |
+      % if agency_filing:
+      ${ agency_phone }
+      % endif
+  - agency_email: |
+      % if agency_filing:
+      ${ agency_email }
+      % endif
+  - def1_first: ${ def1_first }
+  - def1_middle: ${ def1_middle }
+  - def1_last: ${ def1_last }
+  - def1_street: |
+      % if known_def1 == 'current':
+      ${ def1_street }
+      % endif
+  - def1_unit: |
+      % if known_def1 == 'current':
+      ${ def1_unit }
+      % endif
+  - def1_city: |
+      % if known_def1 == 'current':
+      ${ def1_city }
+      % endif
+  - def1_state: |
+      % if known_def1 == 'current':
+      ${ def1_state }
+      % endif
+  - def1_zip: |
+      % if known_def1 == 'current':
+      ${ def1_zip }
+      % endif
+  - def1_phone: |
+      % if known_def1 != 'last':
+      ${ def1_phone }
+      % endif
+  - def1_email: |
+      % if known_def1 != 'last':
+      ${ def1_email }
+      % endif
+  - def1_last_street: |
+      % if known_def1 == 'last':
+      ${ def1_last_street }
+      % endif
+  - def1_last_unit: |
+      % if known_def1 == 'last':
+      ${ def1_last_unit }
+      % endif
+  - def1_last_city: |
+      % if known_def1 == 'last':
+      ${ def1_last_city }
+      % endif
+  - def1_last_state: |
+      % if known_def1 == 'last':
+      ${ def1_last_state }
+      % endif
+  - def1_last_zip: |
+      % if known_def1 == 'last':
+      ${ def1_last_zip }
+      % endif
+  - def1_last_phone: |
+      % if known_def1 == 'last':
+      ${ def1_last_phone }
+      % endif
+  - def1_last_email: |
+      % if known_def1 == 'last':
+      ${ def1_last_email }
+      % endif
+  - def1_unknown_address: ${ known_def1 == "last" }
+  - def1_gave_birth: ${ def1_role == "gave_birth" }
+  - def1_presumed: ${ def1_role == "presumed" }
+  - def1_genetic: ${ def1_role == "genetic" }
+  - def1_married: ${ def1_role != "gave_birth" and def1_marriage == "married" }
+  - def1_unmarried: ${ def1_role != "gave_birth" and def1_marriage == "unmarried" }
+  - parent_plaintiff: ${ parent_plaintiff }
+  - parent_plaintiff_name: |
+      % if parent_plaintiff:
+      ${ ' '.join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last])) }
+      % endif
+  - parent_def1: ${ parent_def1 }
+  - parent_def1_name: |
+      % if parent_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
+  - time_plaintiff: ${ time_plaintiff }
+  - time_plaintiff_name: |
+      % if time_plaintiff:
+      ${ ' '.join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last])) }
+      % endif
+  - time_def1: ${ time_def1 }
+  - time_def1_name: |
+      % if time_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
+  - support_plaintiff: ${ support_plaintiff }
+  - support_plaintiff_name: |
+      % if support_plaintiff:
+      ${ ' '.join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last])) }
+      % endif
+  - support_def1: ${ support_def1 }
+  - support_def1_name: |
+      % if support_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
+  - insurance_plaintiff: ${ insurance_plaintiff }
+  - insurance_plaintiff_name: |
+      % if insurance_plaintiff:
+      ${ ' '.join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last])) }
+      % endif
+  - insurance_def1: ${ insurance_def1 }
+  - insurance_def1_name: |
+      % if insurance_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
+  - custody: ${ legal_custody != "skip" or physical_custody != "skip" }
+  - sole_legal: ${ legal_custody == "sole" }
+  - joint_legal: ${ legal_custody == "joint" }
+  - sole_physical: ${ physical_custody == "sole" }
+  - shared_physical: ${ physical_custody == "shared" }
+  - custody_names: |
+      % if legal_custody != 'skip' or physical_custody != 'skip':
+      ${ custody_names }
+      % endif
+  - time: ${ (time_plaintiff) or (time_def1) or (number_defendants == 'two' and time_def2) }
+  - support: ${ (support_plaintiff) or (support_def1) or (number_defendants == 'two' and support_def2)
+      }
+  - insurance: ${ (insurance_plaintiff) or (insurance_def1) or (number_defendants == 'two' and insurance_def2)
+      }
+  - new_certificate: ${ new_certificate }
+  - new_name: ${ new_name }
+  - new_first: |
+      % if new_name:
+      ${ new_first }
+      % endif
+  - new_middle: |
+      % if new_name:
+      ${ new_middle }
+      % endif
+  - new_last: |
+      % if new_name:
+      ${ new_last }
+      % endif
+  - restraint: ${ (restraint_def1) or (number_defendants == 'two' and restraint_def2) }
+  - restraint_def1: ${ restraint_def1 }
+  - interpreter: ${ interpreter }
+  - extra: ${ extra }
+  - restraint_def1_name: |
+      % if restraint_def1:
+      ${ ' '.join(filter(None, [def1_first, def1_middle, def1_last])) }
+      % endif
+  - language: |
+      % if interpreter:
+      ${ language }
+      % endif
+  - extra_text: |
+      % if extra:
+      ${ extra_text }
+      % endif
+  - printed_plaintiff: ${ " ".join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last]))
+      }
+  - printed_lawyer: |
+      % if has_lawyer:
+      ${ printed_lawyer }
+      % endif
+  - lawyer_street: |
+      % if has_lawyer:
+      ${ lawyer_street }
+      % endif
+  - lawyer_unit: |
+      % if has_lawyer:
+      ${ lawyer_unit }
+      % endif
+  - lawyer_city: |
+      % if has_lawyer:
+      ${ lawyer_city }
+      % endif
+  - lawyer_state: |
+      % if has_lawyer:
+      ${ lawyer_state }
+      % endif
+  - lawyer_zip: |
+      % if has_lawyer:
+      ${ lawyer_zip }
+      % endif
+  - lawyer_phone: |
+      % if has_lawyer:
+      ${ lawyer_phone }
+      % endif
+  - lawyer_bar: |
+      % if has_lawyer:
+      ${ lawyer_bar }
+      % endif
+  - lawyer_email: |
+      % if has_lawyer:
+      ${ lawyer_email }
+      % endif
