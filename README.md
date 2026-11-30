@@ -1,6 +1,6 @@
 # Ask the court to establish parentage
 
-Ask the Massachusetts Probate and Family Court to decide who a child’s legal parent is. This interview fills out the Complaint to Establish Parentage (CJD 106), sometimes called a paternity complaint. You can also use the complaint to ask for child support, custody, or parenting time as part of the parentage case.
+Ask the Massachusetts Probate and Family Court to decide who a child’s legal parent is. This interview fills out the Complaint to Establish Parentage (CJD 106), sometimes called a paternity complaint. You can also use the complaint to ask for child support, custody, or parenting time as part of the parentage case. Have the names and birth details ready. When you finish, print and sign the complaint, file it with the court, and follow the court’s steps to serve the other parties.
 
 Use one complaint for each child. This interview is for a request to establish a legal parent. If the legal parents are already established and you only need support, custody, or parenting time, a different form may fit.
 
