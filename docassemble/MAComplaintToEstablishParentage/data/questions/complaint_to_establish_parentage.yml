@@ -416,9 +416,9 @@ subquestion: |
 fields:
 - Choose one: def1_marriage
   choices:
-  - 'Yes': married
-  - 'No': unmarried
-  - Leave both boxes blank: unknown
+  - Was married: married
+  - Was not married: unmarried
+  - I cannot answer (leave both boxes blank): unknown
 ---
 id: def2 name
 question: What is defendant 2’s full name?
@@ -506,9 +506,9 @@ subquestion: |
 fields:
 - Choose one: def2_marriage
   choices:
-  - 'Yes': married
-  - 'No': unmarried
-  - Leave both boxes blank: unknown
+  - Was married: married
+  - Was not married: unmarried
+  - I cannot answer (leave both boxes blank): unknown
 ---
 id: parent
 question: Who do you want the court to name as a legal parent?
@@ -725,7 +725,7 @@ review:
   show if: known_def1 == "current"
 - Edit: def1_phone
   button: What contact details do you have for defendant 1?
-  show if: known_def1 == "current"
+  show if: known_def1 != "last"
 - Edit: def1_last_street
   button: What is the last address for defendant 1?
   show if: known_def1 == "last"
@@ -748,7 +748,7 @@ review:
   show if: number_defendants == 'two' and known_def2 == "current"
 - Edit: def2_phone
   button: What contact details do you have for defendant 2?
-  show if: number_defendants == 'two' and known_def2 == "current"
+  show if: number_defendants == 'two' and known_def2 != "last"
 - Edit: def2_last_street
   button: What is the last address for defendant 2?
   show if: number_defendants == 'two' and known_def2 == "last"
