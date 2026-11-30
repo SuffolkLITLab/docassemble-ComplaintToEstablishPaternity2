@@ -58,7 +58,7 @@ code: |-
     birth_date
   if birth_state == 'expected':
     due_month
-  cannot_get_certificate
+  return_copies
   plaintiff_first
   plaintiff_street
   plaintiff_phone
@@ -73,6 +73,8 @@ code: |-
   number_defendants
   def1_first
   known_def1
+  if known_def1 == "none":
+    no_address_help
   if known_def1 == "current":
     def1_street
   if known_def1 == "current":
@@ -86,6 +88,8 @@ code: |-
     def2_first
   if number_defendants == 'two':
     known_def2
+  if number_defendants == 'two' and known_def2 == "none":
+    no_address_help
   if number_defendants == 'two' and known_def2 == "current":
     def2_street
   if number_defendants == 'two' and known_def2 == "current":
@@ -96,6 +100,10 @@ code: |-
     def2_last_phone
   if number_defendants == 'two':
     def2_role
+  if birth_state == "born" and def1_role != "gave_birth":
+    def1_marriage
+  if number_defendants == "two" and birth_state == "born" and def2_role != "gave_birth":
+    def2_marriage
   parent_plaintiff
   time_plaintiff
   support_plaintiff
@@ -125,7 +133,7 @@ id: scope
 question: Are you asking a Massachusetts Probate and Family Court to decide who a child’s legal parent
   is?
 subquestion: Use one complaint per child. The court describes this form for parents who never married
-  each other. If a legal parent is already established and you only need custody or support, or if
+  each other. If everyone who needs to be named a legal parent is already legally recognized and you only need custody or support, or if
   your claim is based on assisted reproduction or being a de facto parent, choose No. If you are
   unsure, ask a Court Service Center before you continue.
 fields:
@@ -211,9 +219,11 @@ question: What about the birth certificate?
 fields:
 - I cannot legally get a current certified birth certificate: cannot_get_certificate
   datatype: yesno
+  show if:
+    code: birth_state == "born"
 - I want the court to return my certified papers: return_copies
   datatype: yesno
-subquestion: The court asks for a birth certificate certified within the last six months. If you
+subquestion: For a child who has been born, the court asks for a birth certificate certified within the last six months. If you
   cannot get one, read the filing instructions about asking the court to get it or to let you file
   it later.
 ---
@@ -261,8 +271,8 @@ fields:
   - Next of kin of the child: next_of_kin
   - Spouse of the person who gave birth at birth or conception: spouse
   - Parent or personal representative of the person who gave birth, if that person died or abandoned the child: birth_parent_representative
-  - Parent or personal representative of the other parent, if that parent died (see the wording on the court form): other_parent_representative
-  - Someone acting as a parent to the child: parental_relation
+  - The form says “a parent or personal representative of the other parent if the other parent has died who gave birth to the Child”: other_parent_representative
+  - A person standing in a parental relation to the child: parental_relation
 ---
 id: agency
 question: Is a government agency filing this case?
@@ -314,6 +324,12 @@ fields:
   - One: one
   - Two: two
 ---
+id: no known defendant address
+continue button field: no_address_help
+question: What if you do not know any address?
+subquestion: |
+  The complaint asks for a last known address. Ask a Court Service Center for help. We will leave the address blank. The court form says to file a Motion for Service by Alternate Means and Affidavit of Diligent Search (CJP 31) with a Military Affidavit (TC0002) when the address or whereabouts is unknown.
+---
 id: def1 name
 question: What is defendant 1’s full name?
 fields:
@@ -329,18 +345,19 @@ fields:
   choices:
   - 'Yes': current
   - No, I will give the last address I know: last
+  - I do not know any address: none
 ---
 id: def1 address
 question: What is the current address for defendant 1?
 fields:
 - Street address: def1_street
-  required: false
+  required: true
 - Apartment or unit: def1_unit
   required: false
 - City or town: def1_city
-  required: false
+  required: true
 - State: def1_state
-  required: false
+  required: true
 - ZIP code: def1_zip
   required: false
 ---
@@ -366,6 +383,9 @@ fields:
   required: false
 - ZIP code: def1_last_zip
   required: false
+validation code: |
+  if not any([def1_last_street, def1_last_city, def1_last_state, def1_last_zip]):
+    validation_error("Enter the part of the address you know, or go back and choose that you know no address.")
 ---
 id: def1 last contact
 question: What contact details do you have for defendant 1?
@@ -384,10 +404,16 @@ fields:
   - Person who gave birth: gave_birth
   - Presumed parent: presumed
   - Alleged genetic parent: genetic
-- Was the person who gave birth married to this defendant at birth or in the 300 days before birth?: def1_marriage
+---
+if: birth_state == "born" and def1_role != "gave_birth"
+id: marriage to defendant 1
+question: Was the person who gave birth married to defendant 1 at birth or in the 300 days before birth?
+fields:
+- Choose one: def1_marriage
   choices:
   - 'Yes': married
   - 'No': unmarried
+  - I do not know (leave the boxes blank): unknown
 ---
 id: def2 name
 question: What is defendant 2’s full name?
@@ -404,18 +430,19 @@ fields:
   choices:
   - 'Yes': current
   - No, I will give the last address I know: last
+  - I do not know any address: none
 ---
 id: def2 address
 question: What is the current address for defendant 2?
 fields:
 - Street address: def2_street
-  required: false
+  required: true
 - Apartment or unit: def2_unit
   required: false
 - City or town: def2_city
-  required: false
+  required: true
 - State: def2_state
-  required: false
+  required: true
 - ZIP code: def2_zip
   required: false
 ---
@@ -441,6 +468,9 @@ fields:
   required: false
 - ZIP code: def2_last_zip
   required: false
+validation code: |
+  if not any([def2_last_street, def2_last_city, def2_last_state, def2_last_zip]):
+    validation_error("Enter the part of the address you know, or go back and choose that you know no address.")
 ---
 id: def2 last contact
 question: What contact details do you have for defendant 2?
@@ -459,10 +489,16 @@ fields:
   - Person who gave birth: gave_birth
   - Presumed parent: presumed
   - Alleged genetic parent: genetic
-- Was the person who gave birth married to this defendant at birth or in the 300 days before birth?: def2_marriage
+---
+if: birth_state == "born" and def2_role != "gave_birth"
+id: marriage to defendant 2
+question: Was the person who gave birth married to defendant 2 at birth or in the 300 days before birth?
+fields:
+- Choose one: def2_marriage
   choices:
   - 'Yes': married
   - 'No': unmarried
+  - I do not know (leave the boxes blank): unknown
 ---
 id: parent
 question: Who do you want the court to name as a legal parent?
@@ -520,7 +556,7 @@ fields:
 subquestion: Check each person this request applies to. Leave all boxes blank to skip this request.
 ---
 id: restraint
-question: Who should the court order to leave you and the child free from restraint?
+question: Should the court stop a defendant from restricting the personal liberty of the plaintiff or child?
 fields:
 - Defendant 1: restraint_def1
   datatype: yesno
@@ -546,6 +582,7 @@ fields:
 ---
 id: custody people
 question: Who should get the custody you chose?
+subquestion: Give full names. If different people will have legal and physical custody, label each name with the kind of custody you want them to have.
 fields:
 - Names: custody_names
 ---
@@ -636,7 +673,7 @@ review:
 - Edit: due_month
   button: When and where is the child due?
   show if: birth_state == 'expected'
-- Edit: cannot_get_certificate
+- Edit: return_copies
   button: What about the birth certificate?
 - Edit: plaintiff_first
   button: What is the plaintiff’s full name?
@@ -657,7 +694,17 @@ review:
 - Edit: agency_phone
   button: How can the court reach the agency?
   show if: agency_filing
-- Edit: number_defendants
+- Edit:
+  - number_defendants
+  - undefine:
+    - custody_names
+  - follow up:
+    - parent_plaintiff
+    - time_plaintiff
+    - support_plaintiff
+    - insurance_plaintiff
+    - restraint_def1
+    - legal_custody
   button: How many defendants will you name?
 - Edit: def1_first
   button: What is defendant 1’s full name?
@@ -707,7 +754,7 @@ review:
 - Edit: insurance_plaintiff
   button: Who should pay for health, dental, or vision insurance?
 - Edit: restraint_def1
-  button: Who should the court order to leave you and the child free from restraint?
+  button: Should the court stop a defendant from restricting the personal liberty of the plaintiff or child?
 - Edit: legal_custody
   button: What custody order do you want?
 - Edit: custody_names
@@ -737,6 +784,7 @@ review:
   show if: has_lawyer
 ---
 id: parentage preview
+reconsider: parentage_form
 question: Check your complaint before you print
 subquestion: |-
   ${ parentage_form.pdf }
@@ -750,7 +798,7 @@ question: Print, sign, and file your complaint
 subquestion: |-
   [Download your complaint](${ parentage_form.pdf.url_for() }). Sign and date page 4. If you have a lawyer, they also sign. File with the Probate and Family Court. Completing this interview does not file your case.
 
-  Check the [court’s filing instructions](https://www.mass.gov/info-details/instructions-complaint-to-establish-parentage) for the fee or fee waiver, birth certificate, custody disclosure, and other papers. If you cannot find a defendant, the form directs you to file a motion for other service and an affidavit of diligent search (CJP 31), with a military affidavit (TC0002). Follow the court’s directions to serve the summons and complaint.
+  Check the [court’s filing instructions](https://www.mass.gov/info-details/instructions-complaint-to-establish-parentage) for the fee or fee waiver, birth certificate, custody disclosure, and other papers. If a defendant’s address or whereabouts is unknown, the form calls for a Motion for Service by Alternate Means and Affidavit of Diligent Search (CJP 31) and a Military Affidavit (TC0002). Follow the court’s directions to serve the summons and complaint.
 ---
 attachment:
   name: Complaint to Establish Parentage
@@ -792,7 +840,7 @@ attachment:
   - due_month: ${ due_month if birth_state == 'expected' else "" }
   - due_place: ${ due_place if birth_state == 'expected' else "" }
   - unborn: ${ birth_state == "expected" }
-  - cannot_get_certificate: ${ cannot_get_certificate }
+  - cannot_get_certificate: ${ birth_state == "born" and cannot_get_certificate }
   - return_copies: ${ return_copies }
   - role_gave_birth: ${ plaintiff_role == "gave_birth" }
   - role_spouse: ${ plaintiff_role == "spouse" }
@@ -837,8 +885,8 @@ attachment:
   - def1_gave_birth: ${ def1_role == "gave_birth" }
   - def1_presumed: ${ def1_role == "presumed" }
   - def1_genetic: ${ def1_role == "genetic" }
-  - def1_married: ${ def1_marriage == "married" }
-  - def1_unmarried: ${ def1_marriage == "unmarried" }
+  - def1_married: ${ def1_role != "gave_birth" and birth_state == "born" and def1_marriage == "married" }
+  - def1_unmarried: ${ def1_role != "gave_birth" and birth_state == "born" and def1_marriage == "unmarried" }
   - def2_first: ${ def2_first if number_defendants == 'two' else "" }
   - def2_middle: ${ def2_middle if number_defendants == 'two' else "" }
   - def2_last: ${ def2_last if number_defendants == 'two' else "" }
@@ -866,8 +914,8 @@ attachment:
   - def2_gave_birth: ${ number_defendants == 'two' and def2_role == "gave_birth" }
   - def2_presumed: ${ number_defendants == 'two' and def2_role == "presumed" }
   - def2_genetic: ${ number_defendants == 'two' and def2_role == "genetic" }
-  - def2_married: ${ number_defendants == 'two' and def2_marriage == "married" }
-  - def2_unmarried: ${ number_defendants == 'two' and def2_marriage == "unmarried" }
+  - def2_married: ${ number_defendants == 'two' and def2_role != "gave_birth" and birth_state == "born" and def2_marriage == "married" }
+  - def2_unmarried: ${ number_defendants == 'two' and def2_role != "gave_birth" and birth_state == "born" and def2_marriage == "unmarried" }
   - parent_plaintiff: ${ parent_plaintiff }
   - parent_plaintiff_name: ${ " ".join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last]))
       if parent_plaintiff else "" }
