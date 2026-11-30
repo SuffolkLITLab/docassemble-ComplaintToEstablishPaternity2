@@ -77,7 +77,7 @@ code: |-
     no_address_help
   if known_def1 == "current":
     def1_street
-  if known_def1 == "current":
+  if known_def1 != "last":
     def1_phone
   if known_def1 == "last":
     def1_last_street
@@ -92,7 +92,7 @@ code: |-
     no_address_help
   if number_defendants == 'two' and known_def2 == "current":
     def2_street
-  if number_defendants == 'two' and known_def2 == "current":
+  if number_defendants == 'two' and known_def2 != "last":
     def2_phone
   if number_defendants == 'two' and known_def2 == "last":
     def2_last_street
@@ -100,9 +100,9 @@ code: |-
     def2_last_phone
   if number_defendants == 'two':
     def2_role
-  if birth_state == "born" and def1_role != "gave_birth":
+  if def1_role != "gave_birth":
     def1_marriage
-  if number_defendants == "two" and birth_state == "born" and def2_role != "gave_birth":
+  if number_defendants == "two" and def2_role != "gave_birth":
     def2_marriage
   parent_plaintiff
   time_plaintiff
@@ -405,15 +405,20 @@ fields:
   - Presumed parent: presumed
   - Alleged genetic parent: genetic
 ---
-if: birth_state == "born" and def1_role != "gave_birth"
+if: def1_role != "gave_birth"
 id: marriage to defendant 1
-question: Was the person who gave birth married to defendant 1 at birth or in the 300 days before birth?
+question: What should the court form say about marriage to defendant 1?
+subquestion: |
+  The form asks whether the person who gave birth was married to this defendant at birth or within the 300 days before birth.
+  % if birth_state == "expected":
+  You said the child has not been born. Leave both boxes blank if you cannot answer that statement. Ask the court for help if needed.
+  % endif
 fields:
 - Choose one: def1_marriage
   choices:
   - 'Yes': married
   - 'No': unmarried
-  - I do not know (leave the boxes blank): unknown
+  - Leave both boxes blank: unknown
 ---
 id: def2 name
 question: What is defendant 2’s full name?
@@ -490,15 +495,20 @@ fields:
   - Presumed parent: presumed
   - Alleged genetic parent: genetic
 ---
-if: birth_state == "born" and def2_role != "gave_birth"
+if: def2_role != "gave_birth"
 id: marriage to defendant 2
-question: Was the person who gave birth married to defendant 2 at birth or in the 300 days before birth?
+question: What should the court form say about marriage to defendant 2?
+subquestion: |
+  The form asks whether the person who gave birth was married to this defendant at birth or within the 300 days before birth.
+  % if birth_state == "expected":
+  You said the child has not been born. Leave both boxes blank if you cannot answer that statement. Ask the court for help if needed.
+  % endif
 fields:
 - Choose one: def2_marriage
   choices:
   - 'Yes': married
   - 'No': unmarried
-  - I do not know (leave the boxes blank): unknown
+  - Leave both boxes blank: unknown
 ---
 id: parent
 question: Who do you want the court to name as a legal parent?
@@ -722,6 +732,9 @@ review:
 - Edit: def1_last_phone
   button: What contact details do you have for defendant 1?
   show if: known_def1 == "last"
+- Edit: def1_marriage
+  button: Marriage to defendant 1 at or before birth
+  show if: def1_role != "gave_birth"
 - Edit: def1_role
   button: How is defendant 1 connected to the child?
 - Edit: def2_first
@@ -742,6 +755,9 @@ review:
 - Edit: def2_last_phone
   button: What contact details do you have for defendant 2?
   show if: number_defendants == 'two' and known_def2 == "last"
+- Edit: def2_marriage
+  button: Marriage to defendant 2 at or before birth
+  show if: number_defendants == "two" and def2_role != "gave_birth"
 - Edit: def2_role
   button: How is defendant 2 connected to the child?
   show if: number_defendants == 'two'
@@ -872,8 +888,8 @@ attachment:
   - def1_city: ${ def1_city if known_def1 == "current" else "" }
   - def1_state: ${ def1_state if known_def1 == "current" else "" }
   - def1_zip: ${ def1_zip if known_def1 == "current" else "" }
-  - def1_phone: ${ def1_phone if known_def1 == "current" else "" }
-  - def1_email: ${ def1_email if known_def1 == "current" else "" }
+  - def1_phone: ${ def1_phone if known_def1 != "last" else "" }
+  - def1_email: ${ def1_email if known_def1 != "last" else "" }
   - def1_last_street: ${ def1_last_street if known_def1 == "last" else "" }
   - def1_last_unit: ${ def1_last_unit if known_def1 == "last" else "" }
   - def1_last_city: ${ def1_last_city if known_def1 == "last" else "" }
@@ -885,8 +901,8 @@ attachment:
   - def1_gave_birth: ${ def1_role == "gave_birth" }
   - def1_presumed: ${ def1_role == "presumed" }
   - def1_genetic: ${ def1_role == "genetic" }
-  - def1_married: ${ def1_role != "gave_birth" and birth_state == "born" and def1_marriage == "married" }
-  - def1_unmarried: ${ def1_role != "gave_birth" and birth_state == "born" and def1_marriage == "unmarried" }
+  - def1_married: ${ def1_role != "gave_birth" and def1_marriage == "married" }
+  - def1_unmarried: ${ def1_role != "gave_birth" and def1_marriage == "unmarried" }
   - def2_first: ${ def2_first if number_defendants == 'two' else "" }
   - def2_middle: ${ def2_middle if number_defendants == 'two' else "" }
   - def2_last: ${ def2_last if number_defendants == 'two' else "" }
@@ -895,8 +911,8 @@ attachment:
   - def2_city: ${ def2_city if number_defendants == 'two' and known_def2 == "current" else "" }
   - def2_state: ${ def2_state if number_defendants == 'two' and known_def2 == "current" else "" }
   - def2_zip: ${ def2_zip if number_defendants == 'two' and known_def2 == "current" else "" }
-  - def2_phone: ${ def2_phone if number_defendants == 'two' and known_def2 == "current" else "" }
-  - def2_email: ${ def2_email if number_defendants == 'two' and known_def2 == "current" else "" }
+  - def2_phone: ${ def2_phone if number_defendants == 'two' and known_def2 != "last" else "" }
+  - def2_email: ${ def2_email if number_defendants == 'two' and known_def2 != "last" else "" }
   - def2_last_street: ${ def2_last_street if number_defendants == 'two' and known_def2 == "last" else
       "" }
   - def2_last_unit: ${ def2_last_unit if number_defendants == 'two' and known_def2 == "last" else ""
@@ -914,8 +930,8 @@ attachment:
   - def2_gave_birth: ${ number_defendants == 'two' and def2_role == "gave_birth" }
   - def2_presumed: ${ number_defendants == 'two' and def2_role == "presumed" }
   - def2_genetic: ${ number_defendants == 'two' and def2_role == "genetic" }
-  - def2_married: ${ number_defendants == 'two' and def2_role != "gave_birth" and birth_state == "born" and def2_marriage == "married" }
-  - def2_unmarried: ${ number_defendants == 'two' and def2_role != "gave_birth" and birth_state == "born" and def2_marriage == "unmarried" }
+  - def2_married: ${ number_defendants == 'two' and def2_role != "gave_birth" and def2_marriage == "married" }
+  - def2_unmarried: ${ number_defendants == 'two' and def2_role != "gave_birth" and def2_marriage == "unmarried" }
   - parent_plaintiff: ${ parent_plaintiff }
   - parent_plaintiff_name: ${ " ".join(filter(None, [plaintiff_first, plaintiff_middle, plaintiff_last]))
       if parent_plaintiff else "" }
