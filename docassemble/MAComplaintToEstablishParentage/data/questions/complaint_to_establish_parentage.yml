@@ -273,7 +273,7 @@ fields:
   - Next of kin of the child: next_of_kin
   - Spouse of the person who gave birth at birth or conception: spouse
   - Parent or personal representative of the person who gave birth, if that person died or abandoned the child: birth_parent_representative
-  - The form says “a parent or personal representative of the other parent if the other parent has died who gave birth to the Child”: other_parent_representative
+  - “A parent or personal representative of the other parent if the other parent has died who gave birth to the Child” (court form wording): other_parent_representative
   - A person standing in a parental relation to the child: parental_relation
 ---
 id: agency
@@ -345,9 +345,9 @@ question: Do you know the current address for defendant 1?
 fields:
 - Address: known_def1
   choices:
-  - 'Yes': current
-  - No, I will give the last address I know: last
-  - I do not know any address: none
+  - Yes, I know the current address: current
+  - No, but I know a past address: last
+  - No, I do not know any address: none
 ---
 id: def1 address
 question: What is the current address for defendant 1?
@@ -435,9 +435,9 @@ question: Do you know the current address for defendant 2?
 fields:
 - Address: known_def2
   choices:
-  - 'Yes': current
-  - No, I will give the last address I know: last
-  - I do not know any address: none
+  - Yes, I know the current address: current
+  - No, but I know a past address: last
+  - No, I do not know any address: none
 ---
 id: def2 address
 question: What is the current address for defendant 2?
